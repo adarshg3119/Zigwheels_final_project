@@ -2,6 +2,7 @@ package pages;
 
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -10,100 +11,117 @@ import java.util.List;
 
 public class BikesPage {
 
-	WebDriver driver;
+    WebDriver driver;
+    WebDriverWait wait;
 
-	public BikesPage(WebDriver driver) {
-		this.driver = driver;
-	}
-	
-	public void goToUpcomingBikes() {
+    public BikesPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+    }
 
-	    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+    // locate elements using PageFactory
 
-	    handlePopup();
+    @FindBy(xpath = "//span[normalize-space()='NEW BIKES']")
+    WebElement newBikes;
 
-	    WebElement newBikes = wait.until(
-	        ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[normalize-space()='NEW BIKES']")));
+    @FindBy(xpath = "//a[@data-track-label='nav-upcoming-bikes']")
+    WebElement upcoming;
 
-	    // scroll the webpage until a specific element comes into view.
-	    ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", newBikes);
+    @FindBy(xpath = "//h1[contains(text(),'Upcoming Bikes')]")
+    WebElement upcomingTitle;
 
-	    // Strong hover
-	    Actions actions = new Actions(driver);
-	    actions.moveToElement(newBikes)
-	           .pause(Duration.ofSeconds(2))
-	           .moveToElement(newBikes)
-	           .perform();
+    @FindBy(xpath = "//a[@data-track-label='filter-by-brand' and contains(text(),'Honda')]")
+    WebElement honda;
 
-	    // DIRECTLY wait for clickable Upcoming
-	    WebElement upcoming = wait.until(
-	        ExpectedConditions.elementToBeClickable(By.xpath("//a[@data-track-label='nav-upcoming-bikes']")));
+    @FindBy(xpath = "//li[contains(@class,'modelItem') and not(contains(@class,'hidden'))]")
+    List<WebElement> bikes;
 
-	    // Use JS click
-	    ((JavascriptExecutor) driver).executeScript("arguments[0].click();", upcoming);
-	}
+    @FindBy(xpath = "//span[@class='close']")
+    WebElement closeBtn;
 
-	public void selectHondaManufacturer() {
+    public void goToUpcomingBikes() {
 
-	    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        handlePopup();
 
-	    // Wait for page to load
-	    wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h1[contains(text(),'Upcoming Bikes')]")));
+        // wait for new bikes visibility
+        wait.until(ExpectedConditions.visibilityOf(newBikes));
 
-	    // Locate Honda brand
-	    WebElement honda = wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//a[@data-track-label='filter-by-brand' and contains(text(),'Honda')]")));
+        // scroll to element
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", newBikes);
 
-	    // Scroll into view
-	    ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", honda);
+        // hover action
+        Actions actions = new Actions(driver);
+        actions.moveToElement(newBikes)
+                .pause(Duration.ofSeconds(2))
+                .moveToElement(newBikes)
+                .perform();
 
-	    // Click using JS
-	    ((JavascriptExecutor) driver).executeScript("arguments[0].click();", honda);
-	}
-	
-	
-	public void getHondaBikesUnder4L() {
+        // wait for upcoming clickable
+        wait.until(ExpectedConditions.elementToBeClickable(upcoming));
 
-	    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        // click using javascript
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", upcoming);
+    }
 
-	    // Wait for bikes to load
-	    List<WebElement> bikes = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.xpath("//li[contains(@class,'modelItem') and not(contains(@class,'hidden'))]")));
+    public void selectHondaManufacturer() {
 
-	    for (WebElement bike : bikes) {
+        // wait for page load
+        wait.until(ExpectedConditions.visibilityOf(upcomingTitle));
 
-	        try {
-	            // Bike Name
-	            String bikeName = bike.findElement(By.xpath(".//strong")).getText();
+        // wait for honda presence
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//a[@data-track-label='filter-by-brand' and contains(text(),'Honda')]")));
 
-	            // Price
-	            String priceValue = bike.getAttribute("data-price");
+        // scroll to element
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", honda);
 
-	            double priceLakh = Double.parseDouble(priceValue) / 100000;
+        // click using javascript
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", honda);
+    }
 
-	            // Launch Date
-	            String launchDate = bike.findElement(By.xpath(".//div[contains(text(),'Expected')]")).getText();
+    public void getHondaBikesUnder4L() {
 
-	            // Filter < 4L
-	            if (priceLakh > 0 && priceLakh < 4.0) {
+        // wait for list of bikes
+        wait.until(ExpectedConditions.visibilityOfAllElements(bikes));
 
-	                System.out.println("Bike Name: " + bikeName);
-	                System.out.println("Price: Rs " + priceLakh + " Lakh");
-	                System.out.println("Launch Date: " + launchDate);
-	                System.out.println("----------------------------");
-	            }
+        for (WebElement bike : bikes) {
 
-	        } catch (Exception e) {
-	            System.out.println("Error reading bike data");
-	        }
-	    }
-	}
+            try {
+                // get bike name
+                String bikeName = bike.findElement(By.xpath(".//strong")).getText();
 
-	public void handlePopup() {
-	    try {
-	        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-	        WebElement closeBtn = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[@class='close']")));
-	        closeBtn.click();
-	    } catch (Exception e) {
-	        System.out.println("No popup found");
-	    }
-	}
+                // get price
+                String priceValue = bike.getAttribute("data-price");
+
+                double priceLakh = Double.parseDouble(priceValue) / 100000;
+
+                // get launch date
+                String launchDate = bike.findElement(
+                        By.xpath(".//div[contains(text(),'Expected')]")).getText();
+
+                // filter price less than 4 lakh
+                if (priceLakh > 0 && priceLakh < 4.0) {
+
+                    System.out.println("Bike Name: " + bikeName);
+                    System.out.println("Price: Rs " + priceLakh + " Lakh");
+                    System.out.println("Launch Date: " + launchDate);
+                    System.out.println("----------------------------");
+                }
+
+            } catch (Exception e) {
+                System.out.println("Error reading bike data");
+            }
+        }
+    }
+
+    public void handlePopup() {
+        try {
+            WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(5));
+            shortWait.until(ExpectedConditions.elementToBeClickable(closeBtn));
+            closeBtn.click();
+        } catch (Exception e) {
+            System.out.println("No popup found");
+        }
+    }
 }

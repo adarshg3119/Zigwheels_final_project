@@ -1,6 +1,7 @@
 package pages;
 
 import org.openqa.selenium.*;
+import org.openqa.selenium.support.*;
 import org.openqa.selenium.support.ui.*;
 
 import java.time.Duration;
@@ -12,22 +13,31 @@ public class LoginPage {
 
     public LoginPage(WebDriver driver) {
         this.driver = driver;
+        PageFactory.initElements(driver, this);
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
+
+    // locate elements using PageFactory
+
+    @FindBy(id = "des_lIcon")
+    WebElement loginIcon;
+
+    @FindBy(xpath = "//div[contains(@class,'googleSignIn')]")
+    WebElement googleBtn;
 
     public void googleLoginValidation() {
 
         String parent = driver.getWindowHandle();
 
         try {
-            // Click Login Icon
-            WebElement loginIcon = wait.until(ExpectedConditions.elementToBeClickable(By.id("des_lIcon")));
+            // click login icon
+            wait.until(ExpectedConditions.elementToBeClickable(loginIcon));
             loginIcon.click();
 
-            // Locate Google button
-            WebElement googleBtn = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[contains(@class,'googleSignIn')]")));
+            // wait for google button
+            wait.until(ExpectedConditions.visibilityOf(googleBtn));
 
+            // check visibility
             if (googleBtn.isDisplayed()) {
                 System.out.println("\nINFO: Google Login option is available.");
                 System.out.println("INFO: Skipping login due to OAuth restriction\n");
@@ -41,6 +51,7 @@ public class LoginPage {
             System.out.println("Details: " + e.getMessage() + "\n");
 
         } finally {
+            // switch back to parent window
             driver.switchTo().window(parent);
         }
     }

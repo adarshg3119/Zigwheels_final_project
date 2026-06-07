@@ -6,8 +6,12 @@ import io.cucumber.testng.CucumberOptions;
 @CucumberOptions(
 	    features = "src/test/resources/features",
 	    glue = {"stepdefinitions", "hooks"}, 
-	    plugin = {"pretty", "html:target/cucumber-report.html"},
+	    plugin = {"pretty", 
+	    			"html:target/cucumber-report.html",
+	    			"com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"
+	    		},
 	    monochrome = true
+	    //tags = "@test"
 	)
 
 public class TestRunner extends AbstractTestNGCucumberTests {

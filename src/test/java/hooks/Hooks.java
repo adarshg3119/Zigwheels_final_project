@@ -12,7 +12,7 @@ public class Hooks extends BaseTest {
     }
 
     @After
-    public void tearDown() {
+    public void exit() {
         driver.quit();
     }
 }

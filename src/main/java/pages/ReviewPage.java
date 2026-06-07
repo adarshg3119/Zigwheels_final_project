@@ -1,8 +1,9 @@
 package pages;
 
 import org.openqa.selenium.*;
-import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.*;
 import org.openqa.selenium.support.ui.*;
+import org.openqa.selenium.interactions.Actions;
 
 import java.time.Duration;
 import java.util.*;
@@ -14,62 +15,76 @@ public class ReviewPage {
 
     public ReviewPage(WebDriver driver) {
         this.driver = driver;
+        PageFactory.initElements(driver, this);
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    // Navigate to User Reviews
+    // locate elements using PageFactory
+
+    @FindBy(xpath = "//span[contains(text(),'NEWS & REVIEWS')]")
+    WebElement menu;
+
+    @FindBy(xpath = "//a[@data-track-label='nav-user-reviews']")
+    WebElement userReviews;
+
+    @FindBy(xpath = "//h1[contains(text(),'User Reviews')]")
+    WebElement pageTitle;
+
+    @FindBy(xpath = "//div[contains(@class,'review')]//p | //div[contains(@class,'review')]//h3")
+    List<WebElement> reviews;
+
+    // navigate to user reviews page
     public void goToUserReviews() {
 
-        // Hover on NEWS & REVIEWS
-        WebElement menu = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[contains(text(),'NEWS & REVIEWS')]")));
-
+        // hover on menu
+        wait.until(ExpectedConditions.visibilityOf(menu));
         new Actions(driver).moveToElement(menu).perform();
 
-        // Click User Reviews
-        WebElement userReviews = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//a[@data-track-label='nav-user-reviews']")));
-
+        // click user reviews option
+        wait.until(ExpectedConditions.elementToBeClickable(userReviews));
         userReviews.click();
 
-        // Wait for page to load
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h1[contains(text(),'User Reviews')]")));
+        // wait for page load
+        wait.until(ExpectedConditions.visibilityOf(pageTitle));
     }
 
-    // Get Reviews in Descending Order
+    // get reviews and sort descending
     public List<String> getReviewsInDescendingOrder() {
 
         List<String> reviewList = new ArrayList<>();
 
-        //Locate all review blocks
-        List<WebElement> reviews = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.xpath("//div[contains(@class,'review')]//p | //div[contains(@class,'review')]//h3")));
+        // wait for reviews list
+        wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(
+                By.xpath("//div[contains(@class,'review')]//p | //div[contains(@class,'review')]//h3")));
 
         for (WebElement review : reviews) {
 
             String text = review.getText().trim();
 
             if (!text.isEmpty()) {
-            	
                 reviewList.add(text);
             }
         }
 
-        // Sort in descending order
+        // sort descending
         Collections.sort(reviewList, Collections.reverseOrder());
 
         return reviewList;
     }
-    
-    public void printCleanReviews(List<String> reviews) {
+
+    // print cleaned reviews
+    public void printCleanReviews(List<String> reviewsList) {
 
         System.out.println("\n===== USER REVIEWS (DESCENDING ORDER) =====\n");
 
         int count = 1;
 
-        for (String review : reviews) {
+        for (String review : reviewsList) {
 
-            // Clean long spaces and junk
+            // remove extra spaces
             String cleanReview = review.replaceAll("\\s+", " ").trim();
 
-            // Limit size
+            // limit length
             if (cleanReview.length() > 200) {
                 cleanReview = cleanReview.substring(0, 200) + "...";
             }
@@ -77,7 +92,7 @@ public class ReviewPage {
             System.out.println("Review " + count + ":");
             System.out.println(cleanReview);
             System.out.println("----------------------------------------");
-            
+
             count++;
         }
     }

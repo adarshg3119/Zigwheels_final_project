@@ -1,10 +1,10 @@
 Feature: Zigwheels Application Testing
-
+	
   Scenario: Google Login
     Given user launches the application
     When user performs google login
     Then login should be successful
-
+	
   Scenario: Upcoming Honda Bikes
     Given user is on bikes page
     When user selects upcoming bikes and chooses Honda

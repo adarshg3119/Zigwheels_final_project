@@ -6,7 +6,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 
-public class BaseTest {
+public class BaseTest { 
 
     public static WebDriver driver;
 
@@ -34,7 +34,7 @@ public class BaseTest {
         driver.get(url);
     }
 
-    public void tearDown() {
+    public void exit() {
         if (driver != null) {
             driver.quit();
         }

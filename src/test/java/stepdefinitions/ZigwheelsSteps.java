@@ -31,6 +31,7 @@ public class ZigwheelsSteps extends BaseTest {
     @Then("login should be successful")
     public void verifyLogin() {
         ScreenshotUtil.capture(driver, "Login");
+        System.out.println("\n=================================================================================");
     }
 
     // BIKES
@@ -49,6 +50,7 @@ public class ZigwheelsSteps extends BaseTest {
     public void verifyHondaBikes() {
         bikesPage.getHondaBikesUnder4L();
         ScreenshotUtil.capture(driver, "Honda_Bikes");
+        System.out.println("\n=================================================================================");
     }
 
     // ELECTRIC CARS
@@ -67,6 +69,7 @@ public class ZigwheelsSteps extends BaseTest {
     public void verifyCarDetails() {
         electricCarsPage.printCarDetails();
         ScreenshotUtil.capture(driver, "ElectricCar");
+        System.out.println("\n=================================================================================");
     }
 
     // REVIEWS
@@ -85,6 +88,7 @@ public class ZigwheelsSteps extends BaseTest {
         List<String> reviews = reviewPage.getReviewsInDescendingOrder();
         reviewPage.printCleanReviews(reviews);
         ScreenshotUtil.capture(driver, "Reviews");
+        System.out.println("\n=================================================================================");
     }
 
     // BRAND
@@ -104,6 +108,7 @@ public class ZigwheelsSteps extends BaseTest {
     @Then("BMW cruiser bikes should be displayed")
     public void verifyBMW() {
         ScreenshotUtil.capture(driver, "BMW_Cruiser");
+        System.out.println("\n=================================================================================");
     }
 
     // FILTER
@@ -126,6 +131,7 @@ public class ZigwheelsSteps extends BaseTest {
     @Then("filtered cars should be displayed")
     public void verifyFilters() {
         ScreenshotUtil.capture(driver, "FilterCars");
+        System.out.println("\n=================================================================================");
     }
 
     // ELECTRIC BIKE
@@ -138,10 +144,14 @@ public class ZigwheelsSteps extends BaseTest {
     public void searchBike() {
         electricBikes.gotoPage();
         electricBikes.searchEVBike();
+        
     }
 
     @Then("electric bike results should be shown")
     public void verifyEVBike() {
+    	electricBikes.openFirstEBike();
+        electricBikes.printingEBikeDetails();
         ScreenshotUtil.capture(driver, "ElectricBike");
+        System.out.println("\n=================================================================================");
     }
 }

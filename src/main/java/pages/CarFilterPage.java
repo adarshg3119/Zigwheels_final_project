@@ -1,132 +1,165 @@
 package pages;
 
 import org.openqa.selenium.*;
+import org.openqa.selenium.support.*;
 import org.openqa.selenium.support.ui.*;
 
 import java.time.Duration;
 
 public class CarFilterPage {
 
-	WebDriver driver;
-	WebDriverWait wait;
+    WebDriver driver;
+    WebDriverWait wait;
 
-	public CarFilterPage(WebDriver driver) {
-		this.driver = driver;
-		this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-	}
+    public CarFilterPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+    }
 
-	// Scroll to Browse Cars section
-	public void scrollToCarsSection() {
+    // locate elements using PageFactory
 
-		WebElement section = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("//h2[contains(text(),'Browse Cars By')]")));
-		
-															//aligns the element in the center of the screen
-		((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", section);
-	
-	}
+    @FindBy(xpath = "//h2[contains(text(),'Browse Cars By')]")
+    WebElement carsSection;
 
-	// Click Seating Capacity tab
-	public void clickSeatingCapacityTab() {
+    @FindBy(xpath = "//li[contains(@class,'browseby-seating-capacity-car-tab')]")
+    WebElement seatingTab;
 
-		WebElement tab = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("//li[contains(@class,'browseby-seating-capacity-car-tab')]")));
+    @FindBy(xpath = "//a[contains(text(),'9 Seater')]")
+    WebElement nineSeater;
 
-		JavascriptExecutor js = (JavascriptExecutor) driver;
+    @FindBy(xpath = "//*[contains(text(),'Engine')]")
+    WebElement engineTab;
 
-		js.executeScript("arguments[0].scrollIntoView({block:'center'});", tab);
+    @FindBy(xpath = "//*[contains(text(),'3001')]")
+    WebElement option3000;
 
-		try { Thread.sleep(500); } catch (Exception e) {}
+    @FindBy(xpath = "//li[contains(text(),'Budget')] | //li[contains(text(),'Price')]")
+    WebElement priceTab;
 
-		js.executeScript("arguments[0].click();", tab);
-	}
+    @FindBy(xpath = "//li[contains(@class,'modelItem')]")
+    WebElement carList;
 
-	// Select 9 Seater
-	public void selectNineSeater() {
+    @FindBy(xpath = "(//li[contains(@class,'modelItem')]//img)[1]")
+    WebElement firstCar;
 
-		WebElement nineSeater = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("//a[contains(text(),'9 Seater')]")));
+    @FindBy(xpath = "//h1")
+    WebElement pageTitle;
 
-		JavascriptExecutor js = (JavascriptExecutor) driver;
+    // scroll to cars section
+    public void scrollToCarsSection() {
 
-		js.executeScript("arguments[0].scrollIntoView({block:'center'});", nineSeater);
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//h2[contains(text(),'Browse Cars By')]")));
 
-		try { Thread.sleep(500); } catch (Exception e) {}
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center'});", carsSection);
+    }
 
-		js.executeScript("arguments[0].click();", nineSeater);
+    // click seating capacity tab
+    public void clickSeatingCapacityTab() {
 
-		// Wait next page load
-		wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h1")));
-	}
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//li[contains(@class,'browseby-seating-capacity-car-tab')]")));
 
-	// Click Engine Displacement
-	public void clickEngineDisplacement() {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
 
-		WebElement engineTab = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("//*[contains(text(),'Engine')]") ) );
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", seatingTab);
 
-		JavascriptExecutor js = (JavascriptExecutor) driver;
+        try { Thread.sleep(500); } catch (Exception e) {}
 
-		js.executeScript("arguments[0].scrollIntoView({block:'center'});", engineTab);
+        js.executeScript("arguments[0].click();", seatingTab);
+    }
 
-		try { Thread.sleep(500); } catch (Exception e) {}
+    // select 9 seater
+    public void selectNineSeater() {
 
-		js.executeScript("arguments[0].click();", engineTab);
-	}
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//a[contains(text(),'9 Seater')]")));
 
-	// Select 3001cc and above
-	public void select3000Plus() {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
 
-		WebElement option = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("//*[contains(text(),'3001')]")));
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", nineSeater);
 
-		JavascriptExecutor js = (JavascriptExecutor) driver;
+        try { Thread.sleep(500); } catch (Exception e) {}
 
-		js.executeScript("arguments[0].scrollIntoView({block:'center'});", option);
+        js.executeScript("arguments[0].click();", nineSeater);
 
-		try { Thread.sleep(500); } catch (Exception e) {}
+        // wait for next page load
+        wait.until(ExpectedConditions.visibilityOf(pageTitle));
+    }
 
-		js.executeScript("arguments[0].click();", option);
+    // click engine displacement
+    public void clickEngineDisplacement() {
 
-		wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h1")));
-	}
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//*[contains(text(),'Engine')]")));
 
-	public void clickPriceTab() {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
 
-		WebElement priceTab = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("//li[contains(text(),'Budget')] | //li[contains(text(),'Price')]")));
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", engineTab);
 
-		JavascriptExecutor js = (JavascriptExecutor) driver;
+        try { Thread.sleep(500); } catch (Exception e) {}
 
-		js.executeScript("arguments[0].scrollIntoView({block:'center'});", priceTab);
+        js.executeScript("arguments[0].click();", engineTab);
+    }
 
-		try { Thread.sleep(500); } catch (Exception e) {}
+    // select 3001cc and above
+    public void select3000Plus() {
 
-		js.executeScript("arguments[0].click();", priceTab);
-	}
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//*[contains(text(),'3001')]")));
 
-	public void openFirstCar() {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
 
-		// Wait for car list to load (VERY IMPORTANT)
-		wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//li[contains(@class,'modelItem')]")));
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", option3000);
 
-		// Now get first car image
-		WebElement firstCar = wait.until(
-				ExpectedConditions.presenceOfElementLocated(By.xpath("(//li[contains(@class,'modelItem')]//img)[1]")));
+        try { Thread.sleep(500); } catch (Exception e) {}
 
-		JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].click();", option3000);
 
-		// Scroll to element
-		js.executeScript("arguments[0].scrollIntoView({block:'center'});", firstCar);
+        wait.until(ExpectedConditions.visibilityOf(pageTitle));
+    }
 
-		try { Thread.sleep(500); } catch (Exception e) {}
+    // click price tab
+    public void clickPriceTab() {
 
-		// Click
-		js.executeScript("arguments[0].click();", firstCar);
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//li[contains(text(),'Budget')] | //li[contains(text(),'Price')]")));
 
-		// Switch window if new tab opens
-		for (String win : driver.getWindowHandles()) {
-			driver.switchTo().window(win);
-		}
-	}
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", priceTab);
+
+        try { Thread.sleep(500); } catch (Exception e) {}
+
+        js.executeScript("arguments[0].click();", priceTab);
+    }
+
+    // open first car
+    public void openFirstCar() {
+
+        // wait for list
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//li[contains(@class,'modelItem')]")));
+
+        // wait for first car
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("(//li[contains(@class,'modelItem')]//img)[1]")));
+
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        // scroll to element
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", firstCar);
+
+        try { Thread.sleep(500); } catch (Exception e) {}
+
+        // click first car
+        js.executeScript("arguments[0].click();", firstCar);
+
+        // switch window
+        for (String win : driver.getWindowHandles()) {
+            driver.switchTo().window(win);
+        }
+    }
 }

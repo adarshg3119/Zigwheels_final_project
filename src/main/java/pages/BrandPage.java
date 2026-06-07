@@ -1,7 +1,9 @@
 package pages;
 
 import org.openqa.selenium.*;
+import org.openqa.selenium.support.*;
 import org.openqa.selenium.support.ui.*;
+
 import java.time.Duration;
 
 public class BrandPage {
@@ -11,65 +13,80 @@ public class BrandPage {
 
     public BrandPage(WebDriver driver) {
         this.driver = driver;
+        PageFactory.initElements(driver, this);
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    // Scroll to section
+    // locate elements using PageFactory
+
+    @FindBy(xpath = "//h2[contains(text(),'Browse Bikes By')]")
+    WebElement browseSection;
+
+    @FindBy(xpath = "//li[contains(text(),'Brand')]")
+    WebElement brandTab;
+
+    @FindBy(xpath = "//div[normalize-space()='BMW']")
+    WebElement bmw;
+
+    @FindBy(xpath = "//h1[contains(text(),'BMW Bikes')]")
+    WebElement bmwTitle;
+
+    @FindBy(xpath = "//a[contains(text(),'Cruiser Bikes')]")
+    WebElement cruiser;
+
+    // scroll to section
     public void scrollToBrowseSection() {
 
-        WebElement section = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(By.xpath("//h2[contains(text(),'Browse Bikes By')]")));
+        wait.until(ExpectedConditions.visibilityOf(browseSection));
 
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", section);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", browseSection);
     }
 
-    // Click Brand tab
+    // click brand tab
     public void clickBrandTab() throws InterruptedException {
 
-        WebElement brandTab = wait.until(
-            ExpectedConditions.presenceOfElementLocated(By.xpath("//li[contains(text(),'Brand')]")));
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//li[contains(text(),'Brand')]")));
 
         JavascriptExecutor js = (JavascriptExecutor) driver;
 
-        // Scroll properly
+        // scroll to element
         js.executeScript("arguments[0].scrollIntoView({block:'center'});", brandTab);
 
         Thread.sleep(500);
 
-        // Use JS click
+        // click using javascript
         js.executeScript("arguments[0].click();", brandTab);
     }
-    
 
     public void selectBMW() {
 
-        WebElement bmw = wait.until(
-            ExpectedConditions.presenceOfElementLocated(By.xpath("//div[normalize-space()='BMW']")));
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.xpath("//div[normalize-space()='BMW']")));
 
         JavascriptExecutor js = (JavascriptExecutor) driver;
 
-        // Scroll properly
+        // scroll to element
         js.executeScript("arguments[0].scrollIntoView({block:'center'});", bmw);
 
         try { Thread.sleep(500); } catch (Exception e) {}
 
-        // Click using JS (important)
+        // click using javascript
         js.executeScript("arguments[0].click();", bmw);
     }
-    
+
     public void clickCruiserBikes() {
 
-        // Wait for BMW page to load
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-            By.xpath("//h1[contains(text(),'BMW Bikes')]")));
+        // wait for page load
+        wait.until(ExpectedConditions.visibilityOf(bmwTitle));
 
-        // Click Cruiser Bikes
-        WebElement cruiser = wait.until(
-            ExpectedConditions.elementToBeClickable(By.xpath("//a[contains(text(),'Cruiser Bikes')]")));
+        // wait for cruiser clickable
+        wait.until(ExpectedConditions.elementToBeClickable(cruiser));
 
-        // Scroll and click
+        // scroll to element
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", cruiser);
 
+        // click using javascript
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", cruiser);
     }
 }
